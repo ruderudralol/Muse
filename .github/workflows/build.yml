@@ -1,0 +1,28 @@
+name: Build Muse APK
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+env:
+  CLIENT_ID: b381f8a41d924e90a7d1a6cfcfc1e173
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: unzip -q -o Muse.zip -d project
+      - name: Add Spotify Client ID
+        run: sed -i "s/PASTE_YOUR_CLIENT_ID_HERE/${CLIENT_ID}/" project/app/src/main/res/values/strings.xml
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - run: gradle assembleDebug --no-daemon -p project
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Muse-apk
+          path: project/app/build/outputs/apk/debug/app-debug.apk
